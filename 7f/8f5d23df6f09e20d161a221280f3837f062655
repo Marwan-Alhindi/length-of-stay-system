@@ -1,0 +1,141 @@
+.dockerignore
+  s_5eab1b81e60142::t_0f597ff89c73bf 1-11
+.gitignore
+  s_5eab1b81e60142::t_8b2fb25d1f6ec3 1-16
+Dockerfile
+  s_5eab1b81e60142::t_e27034e8989a75 1-25
+README.md
+  s_5eab1b81e60142::t_d266c7855e163a 1-108
+configs/clinical.yaml
+  s_5eab1b81e60142::t_002e4b809271c8 1-50
+configs/diabetes.yaml
+  s_5eab1b81e60142::t_9c43fceec2e437 1-54
+configs/icu.yaml
+  s_5eab1b81e60142::t_85d87e82c700d9 1-137
+configs/mimic_demo.yaml
+  s_5eab1b81e60142::t_174b2dea8342c4 1-41
+configs/nhds.yaml
+  s_5eab1b81e60142::t_0ed6567bbb37fe 1-58
+configs/sparcs.yaml
+  s_5eab1b81e60142::t_19dd180fcaf19f 1-39
+docker-compose.yml
+  s_5eab1b81e60142::t_a5b1ed105ecec7 1-88
+docker/init-db.sql
+  s_5eab1b81e60142::t_941db4f9cc9cc2 1-2
+docs/src/build_pdf.py
+  s_5eab1b81e60142::t_fb936f18a6288b 1-134
+docs/src/figures.py
+  s_5eab1b81e60142::t_aa863fd6fc592f 1-284
+docs/src/results.md
+  s_5eab1b81e60142::t_6d552cc0ae4855 1-167
+docs/src/system-design.md
+  s_5eab1b81e60142::t_2dd9ee2f6c1b6b 1-242
+docs/src/technical-design.md
+  s_5eab1b81e60142::t_c7dc1cc1e5938d 1-151
+pyproject.toml
+  s_5eab1b81e60142::t_85317c22e9ca01 1-44
+scripts/coded_reference.py
+  s_5eab1b81e60142::t_289a707537c46a 1-29
+scripts/pooled_experiment.py
+  s_5eab1b81e60142::t_17ce9ee333f572 1-102
+scripts/train_all.sh
+  s_5eab1b81e60142::t_2ad37d3d295ab7 1-18
+src/los/data/adapters/diabetes.py
+  s_5eab1b81e60142::t_c8337d9a646d09 1-109
+src/los/data/adapters/icu.py
+  s_5eab1b81e60142::t_59e68c284055cc 1-163
+src/los/data/adapters/mimic_demo.py
+  s_5eab1b81e60142::t_6247b0204e78c3 1-171
+src/los/data/adapters/nhds.py
+  s_5eab1b81e60142::t_9ce0de2260587f 1-327
+src/los/data/adapters/sparcs.py
+  s_5eab1b81e60142::t_f6c8798f29d01b 1-74
+src/los/db.py
+  s_5eab1b81e60142::t_9c41e8a53d1910 1-171
+src/los/evaluation/gate.py
+  s_5eab1b81e60142::t_75e6f875522c6c 1-176
+src/los/evaluation/metrics.py
+  s_5eab1b81e60142::t_142789588795a3 1-71
+src/los/features/preprocess.py
+  s_5eab1b81e60142::t_a61eeac8badbbd 1-109
+src/los/models/datasets.py
+  s_5eab1b81e60142::t_c87327b29d6291 1-122
+src/los/models/decision.py
+  s_5eab1b81e60142::t_c3e483d12ef3b8 1-140
+src/los/models/fit.py
+  s_5eab1b81e60142::t_c038b67ba6cd25 1-190
+src/los/models/gbm.py
+  s_5eab1b81e60142::t_0427fe06f0305c 1-138
+src/los/monitoring/live.py
+  s_5eab1b81e60142::t_302caa401d0f8b 1-65
+src/los/pipeline.py
+  s_5eab1b81e60142::t_7a01198930d9ec 1-162
+src/los/replay.py
+  s_5eab1b81e60142::t_0d385f61eff7c0 1-68
+tests/conftest.py
+  s_5eab1b81e60142::t_7437aeb450d308 1-92
+tests/test_extra_adapters.py
+  s_5eab1b81e60142::t_5ed03b4cd3d01d 1-206
+tests/test_loop.py
+  s_5eab1b81e60142::t_8e54702af18273 1-220
+tests/test_units.py
+  s_5eab1b81e60142::t_53fa7db44cc350 1-144
+docs/src/summary.md
+  s_5eab1b81e60142::t_9761e0e309b5c5 1-45
+scripts/results_tables.py
+  s_5eab1b81e60142::t_04826fdc052b89 1-120
+src/los/cli.py
+  s_5eab1b81e60142::t_efea081d45b5a0 1-155
+src/los/config.py
+  s_5eab1b81e60142::t_cad08ee506b98a 1-152
+src/los/data/adapters/clinical.py
+  s_5eab1b81e60142::t_93855cf18903f0 1-55
+src/los/data/download.py
+  s_5eab1b81e60142::t_a8416fdd38f521 1-246
+src/los/data/split.py
+  s_5eab1b81e60142::t_224360e7b20ca4 1-79
+src/los/data/store.py
+  s_5eab1b81e60142::t_a99c634e815c27 1-91
+src/los/data/validation.py
+  s_5eab1b81e60142::t_5e98eb9dd50421 1-89
+src/los/evaluation/baselines.py
+  s_5eab1b81e60142::t_a4b6ada8adb7e3 1-57
+src/los/features/derived.py
+  s_5eab1b81e60142::t_50fee29f3ea8ae 1-57
+src/los/models/bundle.py
+  s_5eab1b81e60142::t_5d5ac7fa72878e 1-67
+src/los/monitoring/drift.py
+  s_5eab1b81e60142::t_5deccad3375f43 1-58
+src/los/monitoring/reports.py
+  s_5eab1b81e60142::t_6bd6b0846f4692 1-189
+src/los/registry/registry.py
+  s_5eab1b81e60142::t_89cff36d95f619 1-186
+src/los/serving/app.py
+  s_5eab1b81e60142::t_a323b5d8b94059 1-379
+src/los/serving/manager.py
+  s_5eab1b81e60142::t_17a2a573963ad9 1-80
+src/los/settings.py
+  s_5eab1b81e60142::t_4ac3c98017d2e0 1-39
+src/los/worker/ingest.py
+  s_5eab1b81e60142::t_7ba924c56d4741 1-123
+src/los/worker/loop.py
+  s_5eab1b81e60142::t_78bf08732e58e7 1-96
+src/los/worker/triggers.py
+  s_5eab1b81e60142::t_a87c42d8592c5f 1-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7f8f5d23df6f09e20d161a221280f3837f062655",
+  "prompts": {},
+  "sessions": {
+    "s_5eab1b81e60142": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "2d979324-e866-48c7-9ab6-65e76897ce4f",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Marwan-Alhindi <mfhmarwin@gmail.com>"
+    }
+  }
+}
