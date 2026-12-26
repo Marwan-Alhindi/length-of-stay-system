@@ -1,0 +1,58 @@
+family: nhds
+description: CDC National Hospital Discharge Survey public-use files (real data, a national sample of US short-stay
+  hospital discharges). One period per survey year, 1996 to 2010. The target is days of care. Newborn records
+  are kept and flagged (newborn = Y). The survey ended in 2010, so no new years will arrive.
+period_kind: year
+default_feature_set: admission
+feature_sets:
+  # Known at admission. diagnosis_category is the first-listed diagnosis (ICD-9-CM, three characters) and
+  # diagnosis_chapter its chapter. admission_type and admission_source exist from 2001, admit_dx_category
+  # from 2008. The month is the discharge month from 1998 and the admission month in 1996 and 1997.
+  admission:
+    categorical: [newborn, sex, race, marital_status, region, bed_size, ownership, admission_type,
+                  admission_source, payer, payer_secondary, diagnosis_category, diagnosis_chapter,
+                  admit_dx_category]
+    numeric: [age, discharge_month, admission_month]
+  # Adds what is coded after the stay. Reference only: shows the upper bound.
+  coded:
+    extends: admission
+    categorical: [procedure_category, procedure_group, drg]
+    numeric: [n_diagnoses, n_procedures]
+# discharge_status and same_day_discharge are outcomes. survey_weight is the sampling weight: it is needed
+# to reproduce national estimates, it is not something a patient has.
+forbidden_columns: [discharge_status, same_day_discharge, survey_weight]
+strict_categories:
+  newborn: [Y, N]
+  sex: [M, F]
+  region: [northeast, midwest, south, west]
+  bed_size: ["6-99", "100-199", "200-299", "300-499", "500+"]
+  ownership: [proprietary, government, nonprofit]
+numeric_bounds:
+  age: [0, 120]
+  discharge_month: [1, 12]
+  admission_month: [1, 12]
+  n_diagnoses: [0, 7]
+  n_procedures: [0, 4]
+# required from a caller: newborn, sex, age, diagnosis_category
+optional_inputs: [race, marital_status, region, bed_size, ownership, admission_type, admission_source, payer,
+                  payer_secondary, diagnosis_chapter, admit_dx_category, discharge_month, admission_month]
+baseline_groups: [[diagnosis_category, age_group], [diagnosis_category], [diagnosis_chapter]]
+subgroups: [age_group, sex, region, newborn, diagnosis_chapter]
+# the longest stay in the files is 561 days; a batch with a longer stay than the cap is refused
+target_cap: 600
+long_stay_days: 7
+split:
+  method: hash
+  holdout_fraction: 0.2
+  val_fraction: 0.1
+  cal_fraction: 0.1
+  window_periods: 4
+training:
+  candidates: [lightgbm]
+  max_fit_rows: 1500000
+  max_eval_rows: 300000
+  optuna_trials: 10
+  optuna_rows: 300000
+  time_budget_s: 420
+triggers:
+  min_new_rows: 5000

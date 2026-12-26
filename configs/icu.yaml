@@ -1,0 +1,137 @@
+family: icu
+description: PhysioNet/CinC Challenge 2012 (real data, 12,000 adult ICU stays in three sets of 4,000). Features summarise
+  the first 48 hours in the ICU, so the prediction time is 48 hours after ICU admission, not admission itself.
+  The target is the length of the hospital stay in days. Periods 0, 1, 2 are sets a, b, c.
+period_kind: batch
+default_feature_set: admission
+feature_sets:
+  # Known 48 hours after ICU admission: who the patient is, plus mean, min, max, last value and number of
+  # measurements of each vital sign and lab test over those 48 hours.
+  admission:
+    categorical: [gender, icu_type]
+    numeric: [age, height, weight, hr_mean, hr_min, hr_max, hr_last, hr_count, gcs_mean, gcs_min, gcs_max,
+              gcs_last, gcs_count, temp_mean, temp_min, temp_max, temp_last, temp_count, urine_mean, urine_min,
+              urine_max, urine_last, urine_count, bun_mean, bun_min, bun_max, bun_last, bun_count,
+              creatinine_mean, creatinine_min, creatinine_max, creatinine_last, creatinine_count, hct_mean,
+              hct_min, hct_max, hct_last, hct_count, platelets_mean, platelets_min, platelets_max,
+              platelets_last, platelets_count, wbc_mean, wbc_min, wbc_max, wbc_last, wbc_count, na_mean, na_min,
+              na_max, na_last, na_count, k_mean, k_min, k_max, k_last, k_count, mg_mean, mg_min, mg_max,
+              mg_last, mg_count, hco3_mean, hco3_min, hco3_max, hco3_last, hco3_count, glucose_mean,
+              glucose_min, glucose_max, glucose_last, glucose_count, nisysabp_mean, nisysabp_min, nisysabp_max,
+              nisysabp_last, nisysabp_count, nidiasabp_mean, nidiasabp_min, nidiasabp_max, nidiasabp_last,
+              nidiasabp_count, nimap_mean, nimap_min, nimap_max, nimap_last, nimap_count, sysabp_mean,
+              sysabp_min, sysabp_max, sysabp_last, sysabp_count, diasabp_mean, diasabp_min, diasabp_max,
+              diasabp_last, diasabp_count, map_mean, map_min, map_max, map_last, map_count, ph_mean, ph_min,
+              ph_max, ph_last, ph_count, paco2_mean, paco2_min, paco2_max, paco2_last, paco2_count, pao2_mean,
+              pao2_min, pao2_max, pao2_last, pao2_count, fio2_mean, fio2_min, fio2_max, fio2_last, fio2_count,
+              sao2_mean, sao2_min, sao2_max, sao2_last, sao2_count, lactate_mean, lactate_min, lactate_max,
+              lactate_last, lactate_count, alt_mean, alt_min, alt_max, alt_last, alt_count, ast_mean, ast_min,
+              ast_max, ast_last, ast_count, alp_mean, alp_min, alp_max, alp_last, alp_count, bilirubin_mean,
+              bilirubin_min, bilirubin_max, bilirubin_last, bilirubin_count, albumin_mean, albumin_min,
+              albumin_max, albumin_last, albumin_count, urine_sum, mechvent_count]
+  # Adds the two severity scores shipped in the outcome files. They are computed from early measurements,
+  # but the files do not say from exactly which hours, so they stay out of the default set.
+  coded:
+    extends: admission
+    numeric: [saps_i, sofa]
+forbidden_columns: [survival, in_hospital_death]
+strict_categories:
+  gender: [F, M]
+  icu_type: [coronary_care, cardiac_surgery_recovery, medical, surgical]
+# the same limits the adapter applies to the raw measurements
+numeric_bounds:
+  age: [15, 130]
+  height: [100, 250]
+  weight: [20, 400]
+  hr_mean: [1, 300]
+  hr_min: [1, 300]
+  hr_max: [1, 300]
+  hr_last: [1, 300]
+  temp_mean: [25, 45]
+  temp_min: [25, 45]
+  temp_max: [25, 45]
+  temp_last: [25, 45]
+  ph_mean: [6.5, 8.0]
+  ph_min: [6.5, 8.0]
+  ph_max: [6.5, 8.0]
+  ph_last: [6.5, 8.0]
+  pao2_mean: [1, 800]
+  pao2_min: [1, 800]
+  pao2_max: [1, 800]
+  pao2_last: [1, 800]
+  paco2_mean: [1, 250]
+  paco2_min: [1, 250]
+  paco2_max: [1, 250]
+  paco2_last: [1, 250]
+  sysabp_mean: [1, 300]
+  sysabp_min: [1, 300]
+  sysabp_max: [1, 300]
+  sysabp_last: [1, 300]
+  diasabp_mean: [1, 300]
+  diasabp_min: [1, 300]
+  diasabp_max: [1, 300]
+  diasabp_last: [1, 300]
+  map_mean: [1, 300]
+  map_min: [1, 300]
+  map_max: [1, 300]
+  map_last: [1, 300]
+  nisysabp_mean: [1, 300]
+  nisysabp_min: [1, 300]
+  nisysabp_max: [1, 300]
+  nisysabp_last: [1, 300]
+  nidiasabp_mean: [1, 300]
+  nidiasabp_min: [1, 300]
+  nidiasabp_max: [1, 300]
+  nidiasabp_last: [1, 300]
+  nimap_mean: [1, 300]
+  nimap_min: [1, 300]
+  nimap_max: [1, 300]
+  nimap_last: [1, 300]
+  gcs_mean: [3, 15]
+  gcs_min: [3, 15]
+  gcs_max: [3, 15]
+  gcs_last: [3, 15]
+# A stay may lack any measurement, so every value summary is optional. The _count columns are required:
+# "not measured" is said with a count of 0.
+optional_inputs: [gender, height, weight, hr_mean, hr_min, hr_max, hr_last, gcs_mean, gcs_min, gcs_max,
+                  gcs_last, temp_mean, temp_min, temp_max, temp_last, urine_mean, urine_min, urine_max,
+                  urine_last, bun_mean, bun_min, bun_max, bun_last, creatinine_mean, creatinine_min,
+                  creatinine_max, creatinine_last, hct_mean, hct_min, hct_max, hct_last, platelets_mean,
+                  platelets_min, platelets_max, platelets_last, wbc_mean, wbc_min, wbc_max, wbc_last, na_mean,
+                  na_min, na_max, na_last, k_mean, k_min, k_max, k_last, mg_mean, mg_min, mg_max, mg_last,
+                  hco3_mean, hco3_min, hco3_max, hco3_last, glucose_mean, glucose_min, glucose_max,
+                  glucose_last, nisysabp_mean, nisysabp_min, nisysabp_max, nisysabp_last, nidiasabp_mean,
+                  nidiasabp_min, nidiasabp_max, nidiasabp_last, nimap_mean, nimap_min, nimap_max, nimap_last,
+                  sysabp_mean, sysabp_min, sysabp_max, sysabp_last, diasabp_mean, diasabp_min, diasabp_max,
+                  diasabp_last, map_mean, map_min, map_max, map_last, ph_mean, ph_min, ph_max, ph_last,
+                  paco2_mean, paco2_min, paco2_max, paco2_last, pao2_mean, pao2_min, pao2_max, pao2_last,
+                  fio2_mean, fio2_min, fio2_max, fio2_last, sao2_mean, sao2_min, sao2_max, sao2_last,
+                  lactate_mean, lactate_min, lactate_max, lactate_last, alt_mean, alt_min, alt_max, alt_last,
+                  ast_mean, ast_min, ast_max, ast_last, alp_mean, alp_min, alp_max, alp_last, bilirubin_mean,
+                  bilirubin_min, bilirubin_max, bilirubin_last, albumin_mean, albumin_min, albumin_max,
+                  albumin_last, urine_sum]
+baseline_groups: [[icu_type, gender], [icu_type]]
+subgroups: [icu_type, gender]
+# the longest stay in the data is 295 days; a batch with a longer stay than the cap is refused
+target_cap: 365
+# every stay here is at least about two days long, so the default 1 and 2 day buckets would be empty
+bucket_edges: [7, 14]
+bucket_labels: [Within 7 Days, Within 14 Days, 15+ Days]
+long_stay_days: 21
+split:
+  method: hash
+  holdout_fraction: 0.2
+  val_fraction: 0.1
+  cal_fraction: 0.1
+  window_periods: 10
+training:
+  candidates: [lightgbm]
+  optuna_trials: 15
+  time_budget_s: 300
+  min_category_count: 5
+  params: {learning_rate: 0.03, num_leaves: 15, min_data_in_leaf: 20, feature_fraction: 0.6}
+gate:
+  subgroup_min_rows: 150
+  min_fresh_rows: 300
+triggers:
+  min_new_rows: 1000

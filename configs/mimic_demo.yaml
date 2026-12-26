@@ -1,0 +1,41 @@
+family: mimic_demo
+description: Open demo subsets of MIMIC-IV, MIMIC-III and eICU (real data, about 100 patients each for MIMIC, about
+  1,800 for eICU), one row per hospital admission. Too small to train on. It is here so the adapter is tested
+  and ready for the full credentialed versions. Periods 0, 1, 2 are MIMIC-IV, MIMIC-III and eICU.
+period_kind: batch
+group_col: patient_id
+# never served: a model trained on a few hundred stays means nothing
+servable: false
+auto_promote: false
+default_feature_set: admission
+feature_sets:
+  # Known at hospital admission. admission_type and insurance do not exist in eICU and are missing there.
+  admission:
+    categorical: [source_db, gender, admission_type, admission_source, insurance, race]
+    numeric: [age]
+forbidden_columns: [discharge_location, hospital_expire_flag]
+strict_categories:
+  source_db: [mimic_iv, mimic_iii, eicu]
+  gender: [F, M]
+numeric_bounds:
+  age: [0, 120]
+optional_inputs: [admission_type, admission_source, insurance, race]
+baseline_groups: [[source_db, admission_source], [source_db]]
+subgroups: [source_db, gender]
+# the longest stay in the demos is 183 days
+target_cap: 365
+long_stay_days: 7
+split:
+  method: hash
+  holdout_fraction: 0.2
+  val_fraction: 0.1
+  cal_fraction: 0.1
+  window_periods: 10
+training:
+  candidates: [lightgbm]
+  optuna_trials: 0
+  min_category_count: 5
+  params: {learning_rate: 0.05, num_leaves: 7, min_data_in_leaf: 10}
+gate:
+  subgroup_min_rows: 50
+  min_fresh_rows: 100

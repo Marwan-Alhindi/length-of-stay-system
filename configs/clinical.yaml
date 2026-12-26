@@ -1,0 +1,50 @@
+family: clinical
+description: Microsoft Hospital Length of Stay (simulated). Same inputs as the Healora app.
+period_kind: batch
+default_feature_set: admission
+feature_sets:
+  admission:
+    categorical: [gender, facid]
+    numeric: [rcount, glucose, bmi, pulse, creatinine, sodium, hematocrit, neutrophils, bloodureanitro,
+              respiration, secondarydiagnosisnonicd9, dialysis, asthma, irondef, pneum, substancedependence,
+              psychdisorder, depress, psychother, fibrosisandother, malnutrition, hemo, admit_month]
+    derive: clinical
+forbidden_columns: [discharged]
+strict_categories:
+  gender: [M, F]
+  facid: [A, B, C, D, E]
+numeric_bounds:
+  rcount: [0, 5]
+  glucose: [30, 600]
+  bmi: [10, 80]
+  pulse: [30, 220]
+  creatinine: [0.1, 15]
+  sodium: [110, 170]
+  hematocrit: [10, 65]
+  neutrophils: [0, 100]
+  bloodureanitro: [1, 200]
+  respiration: [4, 60]
+  secondarydiagnosisnonicd9: [0, 20]
+optional_inputs: [admit_month, dialysis, asthma, irondef, pneum, substancedependence, psychdisorder, depress,
+                  psychother, fibrosisandother, malnutrition, hemo]
+baseline_groups: [[rcount, facid], [rcount]]
+subgroups: [gender, facid, rcount]
+target_cap: 30
+long_stay_days: 7
+split:
+  # Aayah's recipe: stratified 60/20/20 with seed 42. Her validation part is halved into val and cal.
+  method: sklearn_stratified
+  seed: 42
+  # batches that arrive later are split by hash like every other family
+  holdout_fraction: 0.2
+  val_fraction: 0.1
+  cal_fraction: 0.1
+  window_periods: 50
+training:
+  candidates: [lightgbm, xgboost, catboost]
+  optuna_trials: 25
+  time_budget_s: 600
+  params: {learning_rate: 0.04, num_leaves: 63, min_data_in_leaf: 40, objective: huber}
+triggers:
+  min_new_rows: 2000
+maturity_days: 21

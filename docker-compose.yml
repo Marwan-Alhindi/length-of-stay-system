@@ -1,0 +1,88 @@
+# Four services. Start everything with:  docker compose up --build
+#
+#   api       answers predictions with the champion model           http://localhost:8000/docs
+#   worker    takes in new data, retrains, runs the gate, publishes
+#   mlflow    stores every model version and the champion pointer   http://localhost:5001
+#   postgres  predictions, outcomes, retrain history; also MLflow's own tables
+#
+# The api and the worker never talk to each other. They meet only in postgres and mlflow.
+
+x-los: &los
+  build: .
+  image: los:latest
+  environment: &los-env
+    LOS_DATABASE_URL: postgresql+psycopg://los:${POSTGRES_PASSWORD:-los}@postgres:5432/los
+    MLFLOW_TRACKING_URI: http://mlflow:5000
+    LOS_ADMIN_TOKEN: ${LOS_ADMIN_TOKEN:-}
+  depends_on:
+    postgres: {condition: service_healthy}
+    mlflow: {condition: service_healthy}
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: los
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-los}
+      POSTGRES_DB: los
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U los -d los"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  mlflow:
+    build: .
+    image: los:latest
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri postgresql+psycopg://los:${POSTGRES_PASSWORD:-los}@postgres:5432/mlflow
+      --artifacts-destination /mlartifacts --serve-artifacts
+      --allowed-hosts mlflow:5000,localhost:5001,127.0.0.1:5001
+    volumes:
+      - mlartifacts:/mlartifacts
+    ports:
+      - "127.0.0.1:5001:5000"
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  api:
+    <<: *los
+    command: los serve --host 0.0.0.0 --port 8000
+    environment:
+      <<: *los-env
+      LOS_MODEL_POLL_SECONDS: "30"
+    volumes:
+      - ./reports:/reports
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    <<: *los
+    # Families the worker keeps fresh. Leave the option out to cover every servable family.
+    command: los worker --families ${LOS_FAMILIES:-clinical,sparcs} --interval 60
+    environment:
+      <<: *los-env
+    volumes:
+      - ./data:/data
+      - ./reports:/reports
+
+volumes:
+  pgdata:
+  mlartifacts:

@@ -1,0 +1,39 @@
+family: sparcs
+description: New York SPARCS inpatient discharges (real data). One period per discharge year.
+period_kind: year
+default_feature_set: admission
+feature_sets:
+  # Known at admission. This is the model that counts.
+  admission:
+    categorical: [age_group, gender, race, ethnicity, admission_type, ed_indicator, diagnosis_code,
+                  payer, service_area, hospital_county, facility_id]
+    numeric: []
+  # Adds codes assigned after the stay. Reference only: shows the upper bound.
+  coded:
+    extends: admission
+    categorical: [apr_drg_code, apr_mdc_code, severity_code, risk_of_mortality, medical_surgical, procedure_code]
+forbidden_columns: [patient_disposition, total_charges, total_costs, los_capped]
+strict_categories:
+  gender: [M, F, U]
+  ed_indicator: [Y, N]
+optional_inputs: [race, ethnicity, payer, service_area, hospital_county, facility_id]
+baseline_groups: [[diagnosis_code, age_group], [diagnosis_code]]
+subgroups: [age_group, gender, service_area, admission_type]
+target_cap: 120
+long_stay_days: 7
+split:
+  method: hash
+  holdout_fraction: 0.2
+  val_fraction: 0.05
+  cal_fraction: 0.05
+  window_periods: 4
+training:
+  candidates: [lightgbm]
+  max_fit_rows: 1200000
+  max_eval_rows: 400000
+  # No Optuna search here: these settings come from a direct comparison on the 2019 data
+  # (L1 objective 3.008 days MAE against 3.042 for L2; 255 leaves 3.004).
+  optuna_trials: 0
+  params: {learning_rate: 0.1, num_leaves: 255, min_data_in_leaf: 50, objective: l1}
+triggers:
+  min_new_rows: 5000
